@@ -1,0 +1,88 @@
+# PROGRESS — To-Do List Web App
+
+**Working mode:** Incremental slices via Freebuff + VS Code terminal.  
+**Rule:** Do not start a new slice until the current slice is verified locally and committed.  
+**Priority:** Core requirements first, live deployment early, stretch goals only after all required features work on the live URL.
+
+---
+
+## Slice Overview
+
+| Slice | Goal | Status |
+| :--- | :--- | :--- |
+| **Slice 1** | Repo scaffold, FastAPI app, DB models, config, `/health` | `[x] Done` |
+| **Slice 2** | Auth (signup, login, logout, persistent cookie session, guards, error messages) | `[ ] Not started` |
+| **Slice 3** | Lists CRUD (create, rename, delete w/ confirmation, strict user scoping) | `[ ] Not started` |
+| **Slice 4** | Items CRUD (add, edit, toggle done/open, delete, open-item counter, distinct done style) | `[ ] Not started` |
+| **Slice 5** | UI polish, responsiveness (phone + desktop), security audit & cross-user access test | `[ ] Not started` |
+| **Slice 6** | Seed script, production config, live HTTPS deploy, full live smoke test & submission | `[ ] Not started` |
+| **Slice 7** | *(Optional)* Stretch goals (only after Slice 6 is verified live) | `[ ] Deferred` |
+
+---
+
+## Detailed Checklist
+
+### Slice 1 — Scaffold & Database Foundation
+- [x] Folder structure: `app/` (`__init__.py`, `main.py`, `config.py`, `db.py`, `models.py`, `routes/__init__.py`, `templates/base.html`), `requirements.txt`, `.env.example`, `.gitignore` (`auth.py` and `static/` arrive in Slice 2 / UI slices)
+- [x] `.gitignore` excludes `.env`, `*.db`, `__pycache__/`, `.venv/`
+- [x] SQLAlchemy models: `User`, `TodoList`, `TodoItem` with foreign keys and cascade deletes
+- [x] `GET /health` returns `200 OK`
+- [x] Verified locally with `uvicorn app.main:app --reload`
+
+### Slice 2 — Authentication & Session Security
+- [ ] Password hashing with `bcrypt` (never store plaintext)
+- [ ] Signed session cookie (`HttpOnly`, `SameSite=Lax`, `Secure` when `ENV=production`)
+- [ ] `GET/POST /signup`: validates non-empty fields, rejects duplicate email/username with clear error
+- [ ] `GET/POST /login`: validates non-empty fields, rejects wrong credentials with clear error
+- [ ] `POST /logout`: clears session cookie and redirects to `/login`
+- [ ] Session persists across page refreshes until logout or expiry
+- [ ] Signed-out visitors cannot access `/` or any list/item endpoints (redirected to `/login` for pages, `401` for HTMX/API)
+
+### Slice 3 — Lists CRUD (Server-Side & Scoped)
+- [ ] Dashboard `/` displays only the logged-in user's lists with each list's open-item count
+- [ ] Create a new list with a non-empty name
+- [ ] Rename an existing list
+- [ ] Delete a list with an explicit confirmation step
+- [ ] Ownership check on every list query (`TodoList.user_id == current_user.id`); return `404`/`403` on unauthorized ID tampering
+
+### Slice 4 — Items CRUD
+- [ ] List detail view `/lists/{list_id}` (verifies ownership)
+- [ ] Add an item (rejects empty text)
+- [ ] Edit an item's text
+- [ ] Toggle item done / not done (done items visibly distinct: struck through and/or grouped at bottom)
+- [ ] Delete an item
+- [ ] Open-item count updates accurately on both list detail and dashboard
+
+### Slice 5 — Security Audit, Responsiveness & Cross-Device Check
+- [ ] Test with two separate users (`userA` and `userB`): verify `userA` cannot read, edit, or delete `userB`'s lists or items by manipulating URLs or form payloads
+- [ ] Confirm data persists in server DB (log in from a second browser/incognito window and see identical lists/items)
+- [ ] Test layout at mobile viewport (`375px`) and desktop viewport (`1280px+`)
+- [ ] Verify first-time UX clarity (sign up → create list → add item → tick off item with zero instructions)
+- [ ] Verify no secrets, tokens, or `.env` files are tracked in git
+
+### Slice 6 — Production Deployment & Final Deliverables
+- [ ] Add `app/seed.py` (idempotent) to create demo account with 1+ list and a mix of open and done items
+- [ ] Add production start command / `Procfile` or `render.yaml`
+- [ ] Deploy to public HTTPS URL (`ENV=production`, strong `SECRET_KEY`, managed Postgres if free-tier ephemeral disk)
+- [ ] Smoke-test every required feature directly on the **live URL** (a feature broken on live counts as missing)
+- [ ] Update `README.md` with live URL, repo link, demo account credentials, and known issues
+- [ ] Final submission check:
+  - [ ] Live HTTPS URL
+  - [ ] Repository link (accessible to judges)
+  - [ ] Complete `README.md`
+  - [ ] Test account credentials (with mixed done/open items)
+  - [ ] *(Optional)* Demo video (≤ 3 minutes)
+
+### Slice 7 — Optional Stretch Goals (Only After Core App Is Live)
+- [ ] Filter items by All / Open / Done + "Clear completed" button
+- [ ] Due dates on items with overdue highlighting
+- [ ] Drag-and-drop item reordering
+- [ ] Automated CI tests on push
+- [ ] Full keyboard accessibility & ARIA labels
+- [ ] Dark mode
+
+---
+
+## Session Log
+- **2026-12-29:** Initialized `README.md` and `PROGRESS.md`. Ready for Slice 1.
+- **2026-12-29:** Slice 1 done. Created app scaffold, config, DB layer (SQLite `check_same_thread=False` only for `sqlite` URLs, plus `PRAGMA foreign_keys=ON`), models (`User`, `TodoList`, `TodoItem` with cascade deletes), `GET /health`, base template, `.gitignore`, `.env.example`, pinned `requirements.txt`. Verified: imports OK, `GET /health` → `200 {"status":"ok"}`, tables `users`, `todo_lists`, `todo_items` created on startup. Ready for Slice 2.
