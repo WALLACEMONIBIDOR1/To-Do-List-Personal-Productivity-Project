@@ -11,7 +11,7 @@
 | Slice | Goal | Status |
 | :--- | :--- | :--- |
 | **Slice 1** | Repo scaffold, FastAPI app, DB models, config, `/health` | `[x] Done` |
-| **Slice 2** | Auth (signup, login, logout, persistent cookie session, guards, error messages) | `[ ] Not started` |
+| **Slice 2** | Auth (signup, login, logout, persistent cookie session, guards, error messages) | `[x] Done` |
 | **Slice 3** | Lists CRUD (create, rename, delete w/ confirmation, strict user scoping) | `[ ] Not started` |
 | **Slice 4** | Items CRUD (add, edit, toggle done/open, delete, open-item counter, distinct done style) | `[ ] Not started` |
 | **Slice 5** | UI polish, responsiveness (phone + desktop), security audit & cross-user access test | `[ ] Not started` |
@@ -30,13 +30,13 @@
 - [x] Verified locally with `uvicorn app.main:app --reload`
 
 ### Slice 2 — Authentication & Session Security
-- [ ] Password hashing with `bcrypt` (never store plaintext)
-- [ ] Signed session cookie (`HttpOnly`, `SameSite=Lax`, `Secure` when `ENV=production`)
-- [ ] `GET/POST /signup`: validates non-empty fields, rejects duplicate email/username with clear error
-- [ ] `GET/POST /login`: validates non-empty fields, rejects wrong credentials with clear error
-- [ ] `POST /logout`: clears session cookie and redirects to `/login`
-- [ ] Session persists across page refreshes until logout or expiry
-- [ ] Signed-out visitors cannot access `/` or any list/item endpoints (redirected to `/login` for pages, `401` for HTMX/API)
+- [x] Password hashing with `bcrypt` (never store plaintext)
+- [x] Signed session cookie (`HttpOnly`, `SameSite=Lax`, `Secure` when `ENV=production`)
+- [x] `GET/POST /signup`: validates non-empty fields, rejects duplicate email/username with clear error
+- [x] `GET/POST /login`: validates non-empty fields, rejects wrong credentials with clear error
+- [x] `POST /logout`: clears session cookie and redirects to `/login`
+- [x] Session persists across page refreshes until logout or expiry
+- [x] Signed-out visitors cannot access `/` or any list/item endpoints (redirected to `/login` for pages, `401` for HTMX/API)
 
 ### Slice 3 — Lists CRUD (Server-Side & Scoped)
 - [ ] Dashboard `/` displays only the logged-in user's lists with each list's open-item count
@@ -86,3 +86,4 @@
 ## Session Log
 - **2026-12-29:** Initialized `README.md` and `PROGRESS.md`. Ready for Slice 1.
 - **2026-12-29:** Slice 1 done. Created app scaffold, config, DB layer (SQLite `check_same_thread=False` only for `sqlite` URLs, plus `PRAGMA foreign_keys=ON`), models (`User`, `TodoList`, `TodoItem` with cascade deletes), `GET /health`, base template, `.gitignore`, `.env.example`, pinned `requirements.txt`. Verified: imports OK, `GET /health` → `200 {"status":"ok"}`, tables `users`, `todo_lists`, `todo_items` created on startup. Ready for Slice 2.
+- **2026-12-29:** Slice 2 done. Added `app/auth.py` (bcrypt hash/verify, `URLSafeTimedSerializer` session cookie with `HttpOnly` + `SameSite=Lax` + `Secure` only in production, `get_current_user_optional`, `require_user`), `app/routes/auth.py` (`/signup`, `/login`, `/logout`), `app/templating.py`, and templates `signup.html`, `login.html`, `dashboard.html`. `GET /` is protected and shows the dashboard placeholder. No new packages needed. Verified against a live uvicorn on a temporary DB: all 36 curl checks passed (redirect when signed out, 401 for HTMX/JSON, empty-field errors, duplicate email/username rejected with fields kept, login by email or username, generic invalid-credentials message, bcrypt hash in DB, HttpOnly cookie, persistence across requests, logout clears cookie, tampered/stale cookies treated as signed out). Temp DB and files removed. Templates were not checked in a browser.

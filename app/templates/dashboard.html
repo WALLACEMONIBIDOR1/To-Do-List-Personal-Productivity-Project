@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · To-Do List{% endblock %}
+
+{% block nav %}
+<form method="post" action="/logout">
+  <button type="submit"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+    Log out
+  </button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="rounded-xl bg-white p-6 shadow-sm sm:p-8">
+  <h1 class="text-2xl font-semibold">Your dashboard</h1>
+  <p class="mt-2 text-slate-700">
+    Signed in as <span class="font-medium">{{ user.username }}</span>
+    ({{ user.email }}).
+  </p>
+  <p class="mt-4 rounded-lg bg-slate-100 p-4 text-sm text-slate-600">
+    Your to-do lists will show up here soon.
+  </p>
+</div>
+{% endblock %}
