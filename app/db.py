@@ -8,6 +8,16 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import DATABASE_URL
 
+
+def normalize_database_url(url: str) -> str:
+    """Map legacy Heroku/Render style URLs to the SQLAlchemy driver URL."""
+    if url.startswith("postgres://"):
+        return "postgresql://" + url[len("postgres://"):]
+    return url
+
+
+DATABASE_URL = normalize_database_url(DATABASE_URL)
+
 IS_SQLITE: bool = DATABASE_URL.startswith("sqlite")
 
 # SQLite needs check_same_thread=False because FastAPI may touch a session
