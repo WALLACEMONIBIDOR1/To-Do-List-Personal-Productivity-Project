@@ -3,9 +3,8 @@
 A simple, secure, responsive multi-user to-do list web application built with
 server-side persistence and user authentication.
 
-- **Live URL:** `<PASTE_LIVE_HTTPS_URL>`
-- **Repository:** `<PASTE_REPO_URL>`
-- **Demo Video (Optional):** `<PASTE_VIDEO_URL_OR_REMOVE>`
+- **Live URL:** `<https://todolist-web-3u72.onrender.com>`
+- **Repository:** `<https://github.com/WALLACEMONIBIDOR1/To-Do-List-Personal-Productivity-Project>`
 
 ## What Was Built
 
@@ -40,8 +39,8 @@ server-side persistence and user authentication.
 
 1. **Clone the repository**
    ```bash
-   git clone <PASTE_REPO_URL>
-   cd <REPO_FOLDER>
+   git clone https://github.com/WALLACEMONIBIDOR1/To-Do-List-Personal-Productivity-Project.git
+   cd To-Do-List-Personal-Productivity-Project
    ```
 
 2. **Create a virtual environment and install packages**
@@ -69,6 +68,8 @@ server-side persistence and user authentication.
    when `DEMO_PASSWORD` is not set). It is safe to run again: a second run
    adds no duplicates.
 
+
+
 5. **Start the app**
    ```bash
    uvicorn app.main:app --reload
@@ -91,9 +92,8 @@ server-side persistence and user authentication.
 
 - **Email:** `demo@example.com`
 - **Username:** `demo`
-- **Password:** `<PASTE_LIVE_DEMO_PASSWORD>`
-- The account is created by `python -m app.seed` and has two lists,
-  "Getting Started" and "Groceries", with both open and completed items.
+- **Password:** `<>123456789101`
+- *Pre-populated with two lists ("Getting Started" and "Groceries"), each containing 3 open and 2 completed items.*
 
 ## Deploy on Render (Blueprint)
 
@@ -139,3 +139,5 @@ Manual setup (without Blueprint) uses the same values:
   network access to that CDN.
 - There are no automated browser tests. Features were checked with a live
   server and HTTP requests, not with clicks in a real browser.
+
+- **Cold start:** Hosted on Render's free tier, so the app may take ~30–50 seconds to respond after a period of inactivity.

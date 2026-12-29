@@ -64,16 +64,15 @@
 - [x] Add `app/seed.py` (idempotent) to create demo account with 1+ list and a mix of open and done items
 - [x] Add production start command / `Procfile` or `render.yaml`
 - [x] Local prep: normalize `postgres://` URLs in `app/db.py`, add `psycopg2-binary` to `requirements.txt`, add `render.yaml` and `Procfile`, update `.env.example` with `DEMO_*` values
-- [ ] Set live `DEMO_PASSWORD` and update the README test account password
-- [ ] Deploy to public HTTPS URL (`ENV=production`, strong `SECRET_KEY`, managed Postgres if free-tier ephemeral disk)
-- [ ] Smoke-test every required feature directly on the **live URL** (a feature broken on live counts as missing)
-- [ ] Update `README.md` with live URL, repo link, demo account credentials, and known issues
-- [ ] Final submission check:
-  - [ ] Live HTTPS URL
-  - [ ] Repository link (accessible to judges)
-  - [ ] Complete `README.md`
-  - [ ] Test account credentials (with mixed done/open items)
-  - [ ] *(Optional)* Demo video (≤ 3 minutes)
+- [x] Set live `DEMO_PASSWORD` and update the README test account password
+- [x] Deploy to public HTTPS URL (`ENV=production`, strong `SECRET_KEY`, managed Postgres if free-tier ephemeral disk)
+- [x] Smoke-test every required feature directly on the **live URL** (a feature broken on live counts as missing)
+- [x] Update `README.md` with live URL, repo link, demo account credentials, and known issues
+- [x] Final submission check:
+  - [x] Live HTTPS URL
+  - [x] Repository link (accessible to judges)
+  - [x] Complete `README.md`
+  - [x] Test account credentials (with mixed done/open items)
 
 ### Slice 7 — Optional Stretch Goals (Only After Core App Is Live)
 - [ ] Filter items by All / Open / Done + "Clear completed" button
