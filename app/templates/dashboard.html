@@ -3,10 +3,10 @@
 
 {% block nav %}
 <div class="flex items-center gap-3">
-  <span class="hidden text-sm text-slate-600 sm:inline">{{ user.username }}</span>
+  <span class="hidden max-w-[12rem] truncate text-sm text-slate-600 sm:inline">{{ user.username }}</span>
   <form method="post" action="/logout">
     <button type="submit"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
       Log out
     </button>
   </form>
@@ -24,9 +24,9 @@
       <input id="new-list-name" name="name" type="text" required maxlength="120"
              value="{{ new_list_name }}"
              placeholder="New list name (e.g. Work, Groceries)"
-             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+             class="min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm">
       <button type="submit"
-              class="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+              class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
         Create list
       </button>
     </form>
@@ -45,10 +45,10 @@
     {% set lst = row[0] %}
     {% set open_count = row[1] %}
     <li class="rounded-xl bg-white p-4 shadow-sm sm:p-5">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex min-w-0 items-center gap-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <a href="/lists/{{ lst.id }}"
-             class="truncate text-base font-medium text-indigo-600 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+             class="min-w-0 break-words text-base font-medium text-indigo-600 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
             {{ lst.name }}
           </a>
           <span class="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
@@ -58,14 +58,14 @@
         <form method="post" action="/lists/{{ lst.id }}/delete"
               onsubmit="return confirm('Delete this list and all its items?')">
           <button type="submit"
-                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                  class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
             Delete
           </button>
         </form>
       </div>
 
-      <details class="mt-2" {% if open_rename_id == lst.id %}open{% endif %}>
-        <summary class="inline-block cursor-pointer text-sm text-slate-600 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+      <details class="mt-1" {% if open_rename_id == lst.id %}open{% endif %}>
+        <summary class="inline-flex min-h-[44px] cursor-pointer select-none items-center rounded text-sm text-slate-600 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
           Rename
         </summary>
         <form method="post" action="/lists/{{ lst.id }}/rename"
@@ -73,9 +73,9 @@
           <label for="rename-{{ lst.id }}" class="sr-only">New name for {{ lst.name }}</label>
           <input id="rename-{{ lst.id }}" name="name" type="text" required maxlength="120"
                  value="{% if open_rename_id == lst.id and rename_value is not none %}{{ rename_value }}{% else %}{{ lst.name }}{% endif %}"
-                 class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                 class="min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-1.5 text-base shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm">
           <button type="submit"
-                  class="shrink-0 rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+                  class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
             Save name
           </button>
         </form>
