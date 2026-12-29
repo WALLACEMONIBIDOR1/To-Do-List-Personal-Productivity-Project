@@ -18,6 +18,7 @@ from app.templating import templates
 router = APIRouter()
 
 MAX_LIST_NAME = 120
+MAX_ITEM_TEXT = 280
 
 
 def _user_lists(db: Session, user_id: int):
@@ -35,18 +36,6 @@ def _user_lists(db: Session, user_id: int):
     return db.execute(stmt).all()
 
 
-def _open_item_count(db: Session, list_id: int) -> int:
-    return (
-        db.scalar(
-            select(func.count(TodoItem.id)).where(
-                TodoItem.list_id == list_id,
-                TodoItem.is_done.is_(False),
-            )
-        )
-        or 0
-    )
-
-
 def _get_owned_list(db: Session, user_id: int, list_id: int) -> TodoList:
     todo_list = db.scalar(
         select(TodoList).where(TodoList.id == list_id, TodoList.user_id == user_id)
@@ -54,6 +43,78 @@ def _get_owned_list(db: Session, user_id: int, list_id: int) -> TodoList:
     if todo_list is None:
         raise HTTPException(status_code=404, detail="List not found.")
     return todo_list
+
+
+def _get_owned_item(
+    db: Session, user_id: int, list_id: int, item_id: int
+) -> TodoItem:
+    """Return an item only if it is in this list and this list is the user's."""
+    item = db.scalar(
+        select(TodoItem)
+        .join(TodoList, TodoItem.list_id == TodoList.id)
+        .where(
+            TodoItem.id == item_id,
+            TodoItem.list_id == list_id,
+            TodoList.user_id == user_id,
+        )
+    )
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found.")
+    return item
+
+
+def _list_items(db: Session, user_id: int, list_id: int) -> list[TodoItem]:
+    """Open items first, then done items, oldest first inside each group."""
+    stmt = (
+        select(TodoItem)
+        .join(TodoList, TodoItem.list_id == TodoList.id)
+        .where(TodoItem.list_id == list_id, TodoList.user_id == user_id)
+        .order_by(TodoItem.is_done.asc(), TodoItem.created_at.asc(), TodoItem.id.asc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def _clean_item_text(text: str) -> tuple[str, str | None]:
+    clean = text.strip()
+    if not clean:
+        return "", "Item text is required."
+    if len(clean) > MAX_ITEM_TEXT:
+        return "", f"Item text must be {MAX_ITEM_TEXT} characters or less."
+    return clean, None
+
+
+def _render_detail(
+    request: Request,
+    user: User,
+    db: Session,
+    todo_list: TodoList,
+    *,
+    error: str | None = None,
+    new_item_text: str = "",
+    open_edit_id: int | None = None,
+    edit_value: str | None = None,
+    status_code: int = 200,
+) -> Response:
+    items = _list_items(db, user.id, todo_list.id)
+    open_items = [item for item in items if not item.is_done]
+    done_items = [item for item in items if item.is_done]
+    return templates.TemplateResponse(
+        request,
+        "list_detail.html",
+        {
+            "user": user,
+            "list": todo_list,
+            "open_items": open_items,
+            "done_items": done_items,
+            "open_count": len(open_items),
+            "total_count": len(items),
+            "error": error,
+            "new_item_text": new_item_text,
+            "open_edit_id": open_edit_id,
+            "edit_value": edit_value,
+        },
+        status_code=status_code,
+    )
 
 
 def _clean_name(name: str) -> tuple[str, str | None]:
@@ -163,12 +224,74 @@ def list_detail(
     db: Session = Depends(get_db),
 ) -> Response:
     todo_list = _get_owned_list(db, user.id, list_id)
-    return templates.TemplateResponse(
-        request,
-        "list_detail.html",
-        {
-            "user": user,
-            "list": todo_list,
-            "open_count": _open_item_count(db, todo_list.id),
-        },
-    )
+    return _render_detail(request, user, db, todo_list)
+
+
+@router.post("/lists/{list_id}/items")
+def create_item(
+    list_id: int,
+    request: Request,
+    text: str = Form(""),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    todo_list = _get_owned_list(db, user.id, list_id)
+    clean, error = _clean_item_text(text)
+    if error:
+        return _render_detail(
+            request, user, db, todo_list,
+            error=error, new_item_text=text, status_code=400,
+        )
+    db.add(TodoItem(list_id=todo_list.id, text=clean, is_done=False))
+    db.commit()
+    return RedirectResponse(f"/lists/{todo_list.id}", status_code=303)
+
+
+@router.post("/lists/{list_id}/items/{item_id}/edit")
+def edit_item(
+    list_id: int,
+    item_id: int,
+    request: Request,
+    text: str = Form(""),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    todo_list = _get_owned_list(db, user.id, list_id)
+    item = _get_owned_item(db, user.id, list_id, item_id)
+    clean, error = _clean_item_text(text)
+    if error:
+        return _render_detail(
+            request, user, db, todo_list,
+            error=error, open_edit_id=item_id, edit_value=text, status_code=400,
+        )
+    item.text = clean
+    db.commit()
+    return RedirectResponse(f"/lists/{todo_list.id}", status_code=303)
+
+
+@router.post("/lists/{list_id}/items/{item_id}/toggle")
+def toggle_item(
+    list_id: int,
+    item_id: int,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    todo_list = _get_owned_list(db, user.id, list_id)
+    item = _get_owned_item(db, user.id, list_id, item_id)
+    item.is_done = not item.is_done
+    db.commit()
+    return RedirectResponse(f"/lists/{todo_list.id}", status_code=303)
+
+
+@router.post("/lists/{list_id}/items/{item_id}/delete")
+def delete_item(
+    list_id: int,
+    item_id: int,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    todo_list = _get_owned_list(db, user.id, list_id)
+    item = _get_owned_item(db, user.id, list_id, item_id)
+    db.delete(item)
+    db.commit()
+    return RedirectResponse(f"/lists/{todo_list.id}", status_code=303)
