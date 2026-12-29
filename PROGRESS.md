@@ -12,7 +12,7 @@
 | :--- | :--- | :--- |
 | **Slice 1** | Repo scaffold, FastAPI app, DB models, config, `/health` | `[x] Done` |
 | **Slice 2** | Auth (signup, login, logout, persistent cookie session, guards, error messages) | `[x] Done` |
-| **Slice 3** | Lists CRUD (create, rename, delete w/ confirmation, strict user scoping) | `[ ] Not started` |
+| **Slice 3** | Lists CRUD (create, rename, delete w/ confirmation, strict user scoping) | `[x] Done` |
 | **Slice 4** | Items CRUD (add, edit, toggle done/open, delete, open-item counter, distinct done style) | `[ ] Not started` |
 | **Slice 5** | UI polish, responsiveness (phone + desktop), security audit & cross-user access test | `[ ] Not started` |
 | **Slice 6** | Seed script, production config, live HTTPS deploy, full live smoke test & submission | `[ ] Not started` |
@@ -39,11 +39,11 @@
 - [x] Signed-out visitors cannot access `/` or any list/item endpoints (redirected to `/login` for pages, `401` for HTMX/API)
 
 ### Slice 3 — Lists CRUD (Server-Side & Scoped)
-- [ ] Dashboard `/` displays only the logged-in user's lists with each list's open-item count
-- [ ] Create a new list with a non-empty name
-- [ ] Rename an existing list
-- [ ] Delete a list with an explicit confirmation step
-- [ ] Ownership check on every list query (`TodoList.user_id == current_user.id`); return `404`/`403` on unauthorized ID tampering
+- [x] Dashboard `/` displays only the logged-in user's lists with each list's open-item count
+- [x] Create a new list with a non-empty name
+- [x] Rename an existing list
+- [x] Delete a list with an explicit confirmation step
+- [x] Ownership check on every list query (`TodoList.user_id == current_user.id`); return `404`/`403` on unauthorized ID tampering
 
 ### Slice 4 — Items CRUD
 - [ ] List detail view `/lists/{list_id}` (verifies ownership)
@@ -87,3 +87,4 @@
 - **2026-12-29:** Initialized `README.md` and `PROGRESS.md`. Ready for Slice 1.
 - **2026-12-29:** Slice 1 done. Created app scaffold, config, DB layer (SQLite `check_same_thread=False` only for `sqlite` URLs, plus `PRAGMA foreign_keys=ON`), models (`User`, `TodoList`, `TodoItem` with cascade deletes), `GET /health`, base template, `.gitignore`, `.env.example`, pinned `requirements.txt`. Verified: imports OK, `GET /health` → `200 {"status":"ok"}`, tables `users`, `todo_lists`, `todo_items` created on startup. Ready for Slice 2.
 - **2026-12-29:** Slice 2 done. Added `app/auth.py` (bcrypt hash/verify, `URLSafeTimedSerializer` session cookie with `HttpOnly` + `SameSite=Lax` + `Secure` only in production, `get_current_user_optional`, `require_user`), `app/routes/auth.py` (`/signup`, `/login`, `/logout`), `app/templating.py`, and templates `signup.html`, `login.html`, `dashboard.html`. `GET /` is protected and shows the dashboard placeholder. No new packages needed. Verified against a live uvicorn on a temporary DB: all 36 curl checks passed (redirect when signed out, 401 for HTMX/JSON, empty-field errors, duplicate email/username rejected with fields kept, login by email or username, generic invalid-credentials message, bcrypt hash in DB, HttpOnly cookie, persistence across requests, logout clears cookie, tampered/stale cookies treated as signed out). Temp DB and files removed. Templates were not checked in a browser.
+- **2026-12-29:** Slice 3 done. Added `app/routes/lists.py` (registered in `app/main.py`, dashboard `/` moved there): `GET /`, `POST /lists`, `POST /lists/{id}/rename`, `POST /lists/{id}/delete`, `GET /lists/{id}`. All routes use `require_user`. All list queries filter by `TodoList.user_id == user.id`; a missing list or another user's list returns `404`. Names are stripped and must be 1–120 characters; bad input re-renders the dashboard with a `role="alert"` error banner and status `400`. Dashboard shows each list's open-item count (items with `is_done == False`) via one outer-join count query, newest first. Rebuilt `dashboard.html` (new list form, empty state, open badge, clickable name, toggleable Rename form via `<details>`, Delete with `confirm(...)`, Logout) and added `list_detail.html` (name, open count, Back to lists link, Slice 4 placeholder). No new packages. Verified on a temporary DB with a live uvicorn and two users (`alice`, `bob`): 52 curl checks passed, no server errors (signed-out redirects/401, create/rename/delete, empty-name errors without saving, open-item counts, bob gets 404 on alice's list for view/rename/delete and alice's list stays intact, bob's dashboard hides alice's lists, delete cascades to items). Temp DB, cookie jars and script removed. Templates were not checked in a browser.

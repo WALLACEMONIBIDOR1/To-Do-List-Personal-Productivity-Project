@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ list.name }} · To-Do List{% endblock %}
+
+{% block nav %}
+<div class="flex items-center gap-3">
+  <span class="hidden text-sm text-slate-600 sm:inline">{{ user.username }}</span>
+  <form method="post" action="/logout">
+    <button type="submit"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+      Log out
+    </button>
+  </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <a href="/"
+     class="inline-block text-sm font-medium text-indigo-600 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+    &larr; Back to lists
+  </a>
+
+  <section class="rounded-xl bg-white p-5 shadow-sm sm:p-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="min-w-0 break-words text-xl font-semibold sm:text-2xl">{{ list.name }}</h1>
+      <span class="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+        {{ open_count }} open
+      </span>
+    </div>
+
+    <p class="mt-4 rounded-lg bg-slate-100 p-4 text-sm text-slate-600">
+      Items for this list are coming in the next step. You will be able to add,
+      edit, tick off and delete items here.
+    </p>
+  </section>
+</div>
+{% endblock %}

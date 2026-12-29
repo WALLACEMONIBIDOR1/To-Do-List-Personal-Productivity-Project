@@ -1,24 +1,95 @@
 {% extends "base.html" %}
-{% block title %}Dashboard · To-Do List{% endblock %}
+{% block title %}Your lists · To-Do List{% endblock %}
 
 {% block nav %}
-<form method="post" action="/logout">
-  <button type="submit"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-    Log out
-  </button>
-</form>
+<div class="flex items-center gap-3">
+  <span class="hidden text-sm text-slate-600 sm:inline">{{ user.username }}</span>
+  <form method="post" action="/logout">
+    <button type="submit"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+      Log out
+    </button>
+  </form>
+</div>
 {% endblock %}
 
 {% block content %}
-<div class="rounded-xl bg-white p-6 shadow-sm sm:p-8">
-  <h1 class="text-2xl font-semibold">Your dashboard</h1>
-  <p class="mt-2 text-slate-700">
-    Signed in as <span class="font-medium">{{ user.username }}</span>
-    ({{ user.email }}).
-  </p>
-  <p class="mt-4 rounded-lg bg-slate-100 p-4 text-sm text-slate-600">
-    Your to-do lists will show up here soon.
-  </p>
+<div class="space-y-6">
+  <section class="rounded-xl bg-white p-5 shadow-sm sm:p-6">
+    <h1 class="text-xl font-semibold sm:text-2xl">Your lists</h1>
+    <p class="mt-1 text-sm text-slate-600">Signed in as {{ user.username }}</p>
+
+    <form method="post" action="/lists" class="mt-4 flex flex-col gap-2 sm:flex-row">
+      <label for="new-list-name" class="sr-only">New list name</label>
+      <input id="new-list-name" name="name" type="text" required maxlength="120"
+             value="{{ new_list_name }}"
+             placeholder="New list name (e.g. Work, Groceries)"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <button type="submit"
+              class="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        Create list
+      </button>
+    </form>
+  </section>
+
+  {% if error %}
+  <div role="alert"
+       class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  {% if lists %}
+  <ul class="space-y-3">
+    {% for row in lists %}
+    {% set lst = row[0] %}
+    {% set open_count = row[1] %}
+    <li class="rounded-xl bg-white p-4 shadow-sm sm:p-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <a href="/lists/{{ lst.id }}"
+             class="truncate text-base font-medium text-indigo-600 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            {{ lst.name }}
+          </a>
+          <span class="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+            {{ open_count }} open
+          </span>
+        </div>
+        <form method="post" action="/lists/{{ lst.id }}/delete"
+              onsubmit="return confirm('Delete this list and all its items?')">
+          <button type="submit"
+                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+            Delete
+          </button>
+        </form>
+      </div>
+
+      <details class="mt-2" {% if open_rename_id == lst.id %}open{% endif %}>
+        <summary class="inline-block cursor-pointer text-sm text-slate-600 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+          Rename
+        </summary>
+        <form method="post" action="/lists/{{ lst.id }}/rename"
+              class="mt-2 flex flex-col gap-2 sm:flex-row">
+          <label for="rename-{{ lst.id }}" class="sr-only">New name for {{ lst.name }}</label>
+          <input id="rename-{{ lst.id }}" name="name" type="text" required maxlength="120"
+                 value="{% if open_rename_id == lst.id and rename_value is not none %}{{ rename_value }}{% else %}{{ lst.name }}{% endif %}"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button type="submit"
+                  class="shrink-0 rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+            Save name
+          </button>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+    <p class="text-base font-medium text-slate-800">You have no lists yet.</p>
+    <p class="mt-1 text-sm text-slate-600">
+      Type a name in the box above and click <span class="font-medium">Create list</span> to start.
+    </p>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
